@@ -9,7 +9,7 @@ app.secret_key = 'secret_key'
 
 DB = "cow_data.db"
 USERS_FILE = "users.json"
-PI_STREAM_BASE = os.getenv("PI_STREAM_BASE", "http://192.168.1.130:5001")
+PI_STREAM_BASE = os.getenv("PI_STREAM_BASE", "http://10.137.41.166:5001")
 
 # -------------------- DB helpers -------------------------
 def get_db():
@@ -105,7 +105,7 @@ def download_xlsx():
     end_time = request.args.get('end_time') or None
     rows = get_data(date, temp_min, start_time, end_time)
     if not rows:
-        return "ไม่พบข้อมูลตามเงื่อนไขม", 404
+        return "ไม่พบข้อมตามเงื่อนไขม", 404
 
     out = io.BytesIO()
     wb = xlsxwriter.Workbook(out, {'in_memory': True})
