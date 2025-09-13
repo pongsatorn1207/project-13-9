@@ -62,13 +62,33 @@ def login():
         if u in users and users[u]['password'] == p:
             session['user'] = u
             session['role'] = users[u]['role']
-            return redirect(url_for('dashboard'))
-        return "ชื่อผู้ใช้หรือรหัสผานไม่ถูกต้อง"
+            return redirect(url_for('realtime_camera'))
+        return "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
     return render_template('login.html')
 
 @app.route('/logout')
 def logout():
     session.clear()
+    return redirect(url_for('login'))
+
+# -------------------- Register ----------------------------
+@app.route('/register', methods=['POST'])
+def register():
+    username = request.form.get('new_username', '').strip()
+    password = request.form.get('new_password', '').strip()
+
+    if not username or not password:
+        return "กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน", 400
+
+    users = load_users()
+    if username in users:
+        return "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว", 400
+
+    users[username] = {
+        "password": password,
+        "role": "user"
+    }
+    save_users(users)
     return redirect(url_for('login'))
 
 # -------------------- Routes: dashboard -------------------
@@ -105,7 +125,7 @@ def download_xlsx():
     end_time = request.args.get('end_time') or None
     rows = get_data(date, temp_min, start_time, end_time)
     if not rows:
-        return "ไม่พบข้อมตามเงื่อนไขม", 404
+        return "ไม่พบข้อมูลตามเงื่อนไข", 404
 
     out = io.BytesIO()
     wb = xlsxwriter.Workbook(out, {'in_memory': True})
@@ -248,5 +268,6 @@ def realtime_camera():
         return redirect(url_for('login'))
     return render_template('realtime.html', active_page='realtime', pi_stream_base=PI_STREAM_BASE)
 
+# -------------------- Run App -----------------------------
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

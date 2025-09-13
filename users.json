@@ -2,5 +2,13 @@
     "admin": {
         "password": "admin123",
         "role": "admin"
+    },
+    "qw": {
+        "password": "qw",
+        "role": "user"
+    },
+    "as": {
+        "password": "12",
+        "role": "user"
     }
 }
